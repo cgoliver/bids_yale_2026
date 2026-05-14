@@ -9,7 +9,7 @@
 \input{macros.tex}
 \input{mpicolors.tex}
 
-\title{Taming the Biomolecular Structure Revolution: Representation Learning for dynamics, RNA, and substructures}
+\title{\textbf{Taming the Biomolecular Structure Revolution}: Representation Learning for dynamics, RNA, and substructures}
 \date[Yale BIDS 2026]{Yale BIDS Rising Star Seminar \\ \textbf{Slides:} \href{https://carlosoliver.co}{carlosoliver.co}}
 \author{\textbf{Carlos Oliver \,$\vert$\, Assistant Professor, Center for AI in Protein Dynamics}}
 
@@ -24,7 +24,7 @@
 
 
 %==============================================================
-\section{Bioinformatics moves with biological data}
+% (no section page here — first arc opens with content slide)
 %==============================================================
 
 \begin{frame}{Each new data type has spawned a new algorithmic toolkit}
@@ -34,74 +34,114 @@
 New data \,\textrightarrow\, new representation \,\textrightarrow\, new algorithms \,\textrightarrow\, \textbf{new biological insights}.
 \end{mybox}
 
-\begin{figure}
-  \centering
-  \includegraphics[height=.5\textheight]{aln.pdf}
-\end{figure}
+\begin{columns}[T]
+  \begin{column}{.55\textwidth}
+    \begin{figure}
+      \centering
+      \includegraphics[height=.55\textheight]{aln.pdf}
+    \end{figure}
+  \end{column}
+  \begin{column}{.42\textwidth}
+    \vspace{.5em}
+    \footnotesize
+    \textbf{Example: DNA sequencing.} The explosion of NGS data (1990s$\rightarrow$today) spawned an entirely new algorithmic toolkit:
+    \begin{itemize}
+      \item BLAST, BLOSUM, multiple-sequence alignment.
+    \end{itemize}
+    \vspace{.3em}
+    \begin{mybox}{green}{Why it matters here}
+    \footnotesize It's the MSA toolchain built on top of NGS data that made \textbf{AlphaFold} possible $\downarrow$
+    \end{mybox}
+  \end{column}
+\end{columns}
 
-\begin{mybox}{green}{What it spawned}
-\footnotesize \textbf{Wave 1} (seq, 1990s--2000s): BLAST, BLOSUM, MEME, MSA. \;\textbf{Wave 2} (geom, 2010s): UMAP, integration, spatial deconvolution.
-\end{mybox}
+\centering \scriptsize {\color{mpigray} \textit{Another example: scRNA-seq (2010s) $\rightarrow$ UMAP, integration, spatial transcriptomics.}}
 
 \end{frame}
 
 
-\begin{frame}{Wave 3: 3D structure becomes a first-class object}
+\begin{frame}{Structural biology wave: AlphaFold solved the static fold}
 
-\begin{columns}
-  \begin{column}{.45\textwidth}
-    \begin{figure}
-      \centering
-      \includegraphics[height=.55\textheight]{af.pdf}
-    \end{figure}
-    \footnotesize {\color{mpigray}AlphaFold + structural proteomics: 200M+ predicted structures \cite{varadi2022afdb}.}
-  \end{column}
-  \begin{column}{.5\textwidth}
-    \begin{itemize}
-      \item \textbf{Data:}
-        \begin{itemize}
-          \item Cryo-EM resolution revolution \cite{kuhlbrandt2014cryo}
-          \item AF2 \cite{af} \,\textrightarrow\, AF3 \cite{abramson2024af3}
-          \item Structural proteomics at scale
-        \end{itemize}
-      \item \textbf{Object:} 3D coordinates, atoms, contacts, dynamics
-      \item \textbf{Algorithms:} \textbf{this is the open problem.}
-    \end{itemize}
-  \end{column}
-\end{columns}
+\begin{figure}
+  \centering
+  \includegraphics[height=.78\textheight]{af_pie.png}
+\end{figure}
 
-\vspace{.5em}
-\begin{mybox}{blue}{Question}
-What is the BLAST / UMAP equivalent for the \emph{structural} era?
-\end{mybox}
+\centering \footnotesize {\color{mpigray}AlphaFold + structural proteomics: 200M+ predicted structures \cite{varadi2022afdb}. Cryo-EM resolution revolution; AF2 $\rightarrow$ AF3 \cite{abramson2024af3}.}
 
 \end{frame}
 
 
 \begin{frame}{The third wave brings three new modalities}
 
+%--- Top row: data sources (reveal with their matching modality) ---
+\footnotesize
 \begin{columns}[t]
   \begin{column}{.32\textwidth}
-    \begin{mybox}[equal height group=modalities]{blue}{1. \,Dynamics}
-    \footnotesize Structures are not single states. Proteins exist as \textbf{conformational ensembles}.
-    \end{mybox}
+    \onslide<1->{%
+    \begin{mybox}[equal height group=sources]{vugold}{Data source}
+    \scriptsize AI-accelerated MD; ensemble predictors (\textbf{BioEmu}, AlphaFlow); cryo-EM trajectories.
+    \end{mybox}}
   \end{column}
   \begin{column}{.32\textwidth}
-    \begin{mybox}[equal height group=modalities]{blue}{2. \,Substructures}
-    \footnotesize Function lives in \textbf{cohesive substructures} (motifs, sites, domains), not whole proteins.
-    \end{mybox}
+    \onslide<2->{%
+    \begin{mybox}[equal height group=sources]{vugold}{Data source}
+    \scriptsize Multimer prediction reveals interaction surfaces; large functional annotation DBs (EC, GO, M-CSA) enable mining mechanisms.
+    \end{mybox}}
   \end{column}
   \begin{column}{.32\textwidth}
-    \begin{mybox}[equal height group=modalities]{blue}{3. \,Beyond proteins}
-    \footnotesize \textbf{RNA} and other non-protein molecules need their own structural toolchain.
-    \end{mybox}
+    \onslide<3->{%
+    \begin{mybox}[equal height group=sources]{vugold}{Data source}
+    \scriptsize \textbf{AF3} \cite{abramson2024af3} co-folds proteins with RNA, DNA, ligands, ions.
+    \end{mybox}}
   \end{column}
 \end{columns}
 
-\vspace{1em}
-\begin{mybox}{green}{Objective of today}
-To argue that meeting each of these modalities requires \textbf{new structural algorithms}, and to show three examples from my lab.
+%--- Arrows from each top box to its matching bottom box ---
+\vspace{.1em}
+\centering
+\begin{tikzpicture}[overlay, remember picture=false]
+  \onslide<1->{\draw[->, very thick, vugold] (-4.7, 0.1) -- (-4.7, -0.5);}
+  \onslide<2->{\draw[->, very thick, vugold] (0, 0.1) -- (0, -0.5);}
+  \onslide<3->{\draw[->, very thick, vugold] (4.7, 0.1) -- (4.7, -0.5);}
+\end{tikzpicture}
+\vspace{.1em}
+
+%--- Bottom row: modalities ---
+\begin{columns}[t]
+  \begin{column}{.32\textwidth}
+    \onslide<1->{%
+    \begin{mybox}[equal height group=modalities]{blue}{1. \,Dynamics}
+    \footnotesize We need to \textbf{capture and learn from conformational ensembles} at the scale of the new data \,---\, no more single-snapshot proteins.
+    \end{mybox}}
+  \end{column}
+  \begin{column}{.32\textwidth}
+    \onslide<2->{%
+    \begin{mybox}[equal height group=modalities]{blue}{2. \,Substructures}
+    \footnotesize We need to \textbf{reason inside the combinatorial space of substructures} \,---\, motifs, sites, domains \,---\, where function actually lives.
+    \end{mybox}}
+  \end{column}
+  \begin{column}{.32\textwidth}
+    \onslide<3->{%
+    \begin{mybox}[equal height group=modalities]{blue}{3. \,Beyond proteins}
+    \footnotesize We need a \textbf{structural toolchain for RNA} (and other non-protein molecules) \,---\, encodings, benchmarks, screening, design.
+    \end{mybox}}
+  \end{column}
+\end{columns}
+
+\end{frame}
+
+
+\begin{frame}{Objective of this talk}
+
+\vfill
+\begin{mybox}{green}{Objective}
+Each of these new modalities (dynamics, substructures, beyond proteins) requires \textbf{new structural algorithms}.
+
+\vspace{.5em}
+Today: three concrete examples from my lab \,---\, one per modality.
 \end{mybox}
+\vfill
 
 \end{frame}
 
@@ -110,82 +150,101 @@ To argue that meeting each of these modalities requires \textbf{new structural a
 \section{Arc 1 \,\textbar\, Dynamics: beyond static structures}
 %==============================================================
 
-\begin{frame}{We now have far more than static folds}
-
-\begin{columns}
-  \begin{column}{.5\textwidth}
-    \begin{figure}
-      \centering
-      \includegraphics[height=.55\textheight]{af_dy.pdf}
-    \end{figure}
-  \end{column}
-  \begin{column}{.45\textwidth}
-    \begin{itemize}
-      \item AFDB seeded the structural era with $\sim$200M \textbf{static} folds.
-      \item But the structural data landscape is widening fast:
-        \begin{itemize}
-          \item Multimers \& complexes (AF3 \cite{abramson2024af3})
-          \item Conformational ensembles
-          \item Post-translational variants
-          \item Cryo-EM trajectories
-        \end{itemize}
-      \item Function emerges from the \textbf{full landscape} --- not a single snapshot.
-    \end{itemize}
-  \end{column}
-\end{columns}
-
-\vspace{.5em}
-\begin{mybox}{blue}{Focus today}
-The dynamics layer --- how do we predict, evaluate, and \emph{learn from} conformational ensembles?
-\end{mybox}
-
-\end{frame}
-
-
-\begin{frame}{Two big challenges of the third wave: scale and complexity}
+\begin{frame}{A wave of methods is unlocking conformational ensembles at scale}
 
 \begin{columns}[T]
-  \begin{column}{.48\textwidth}
-    \begin{mybox}[equal height group=challenges]{red}{Scale}
-    \footnotesize
-    \begin{itemize}
-      \item AFDB: $\sim$200M predicted structures, still growing \cite{varadi2022afdb}.
-      \item EMDB cryo-EM: 30k+ maps, terabyte-scale volumes.
-      \item Per-protein \textbf{ensembles}: many states each $\rightarrow$ data inflates by orders of magnitude.
-      \item Industrial-scale MD: ms-trajectories of $\sim$100k-atom systems.
-    \end{itemize}
-    \end{mybox}
+  \begin{column}{.55\textwidth}
+    \begin{figure}
+      \centering
+      \includegraphics[width=\textwidth]{case_study_unicorne.pdf}
+    \end{figure}
+    \footnotesize {\color{mpigray}Case study Q5U925: BioEmu \& ESMFlow recover alternative conformations.}
   \end{column}
-  \begin{column}{.48\textwidth}
-    \begin{mybox}[equal height group=challenges]{red}{Complexity}
+  \begin{column}{.42\textwidth}
     \footnotesize
     \begin{itemize}
-      \item \textbf{3D geometry}, not 1D sequence.
-      \item \textbf{SE(3) symmetries} (rotation \& translation invariance).
-      \item Multiple length scales: atom $\rightarrow$ residue $\rightarrow$ domain $\rightarrow$ complex.
-      \item Multi-modal: protein + RNA + ligand + cofactor.
-      \item \textbf{Dynamics}: distributions over conformations, not points.
+      \item Multiple AlphaFold-class ensemble predictors are now deployed: \textbf{BioEmu}, AlphaFlow, AFsample, ESMFlow.
+      \item Our group built \textbf{evaluation tools \,+\, a new ensemble database} to compare them rigorously.\\
+        \scriptsize{\color{mpigray}\textit{(see appendix:} \href{https://unicornedb.org}{\texttt{unicornedb.org}}\textit{)}}
+      \item That raises an immediate question:
     \end{itemize}
+    \vspace{.3em}
+    \begin{mybox}{blue}{Next step}
+    \footnotesize How do we encode this ensemble information into \textbf{language-model-ready tokens}?
     \end{mybox}
   \end{column}
 \end{columns}
 
-\vspace{.6em}
-\begin{mybox}{blue}{Wave-3 algorithms must be}
-\centering
-\textbf{geometry-aware} \,\textbar\, \textbf{scalable} \,\textbar\, \textbf{multi-modal} \,\textbar\, \textbf{dynamics-ready}
-\end{mybox}
+\end{frame}
+
+
+\begin{frame}{\unicorne: an open database \& benchmark for protein ensembles}
+
+\begin{columns}[T]
+  \begin{column}{.6\textwidth}
+    \begin{figure}
+      \centering
+      \includegraphics[width=\textwidth]{unicorne.png}
+    \end{figure}
+  \end{column}
+  \begin{column}{.37\textwidth}
+    \footnotesize
+    \begin{itemize}
+      \item 50k+ curated UniProt-grouped ensembles.
+      \item \textbf{PEP leaderboard} + ensemble-aware metrics.
+      \item Per-tool results for 7 recent ensemble predictors.
+    \end{itemize}
+    \vspace{.4em}
+    \begin{center}
+    \includegraphics[height=.25\textheight]{qr_unicornedb.png}\\[.2em]
+    \footnotesize \href{https://unicornedb.org}{\texttt{unicornedb.org}}
+    \end{center}
+  \end{column}
+\end{columns}
 
 \end{frame}
 
 
+\begin{frame}{Structure tokenization: a discrete alphabet for 3D}
+
+\begin{columns}[T]
+  \begin{column}{.55\textwidth}
+    \begin{figure}
+      \centering
+      \includegraphics[width=\textwidth]{esm3_tokens.png}
+    \end{figure}
+    \footnotesize {\color{mpigray}ESM3 structure tokens \cite{esm3}: a learned discrete alphabet over local 3D environments.}
+  \end{column}
+  \begin{column}{.42\textwidth}
+    \footnotesize
+    Take a continuous 3D protein, discretize each residue into a token from a fixed vocabulary. Unlocks three downstream uses:
+    \begin{itemize}
+      \item \textbf{Structure search} --- Foldseek's billion-fold speedup over TM-align (3Di tokens).
+      \item \textbf{Function prediction} --- discrete tokens plug into protein language models for EC / GO / binding.
+      \item \textbf{Design} --- token sequences become a generative target (ESM3, GeoBPE).
+    \end{itemize}
+    \vspace{.3em}
+    \begin{mybox}{blue}{All static.}
+    \footnotesize Every existing tokenizer assumes one fixed 3D snapshot per protein.
+    \end{mybox}
+  \end{column}
+\end{columns}
+
+\end{frame}
 
 
 \begin{frame}[plain]
 \vfill
 \centering
 {\Huge \textcolor{vugold}{\textbf{\ensembits}}}\\[1em]
-{\Large \itshape a vocabulary for the ensemble}
+{\Large \itshape an alphabet of protein conformational ensembles}\\[1.5em]
+\begin{minipage}{.85\textwidth}
+\centering
+\begin{tabular}{c c}
+  \includegraphics[height=.32\textheight]{kaiwen.png} & \includegraphics[height=.28\textheight]{qr_ensembits.png}\\[.3em]
+  \footnotesize Kaiwen Shi & \footnotesize \href{https://arxiv.org/abs/2605.13789}{arxiv.org/abs/2605.13789}
+\end{tabular}
+\end{minipage}
 \vfill
 \end{frame}
 
@@ -223,6 +282,29 @@ $T \,:\; X \,\rightarrow\, \mathcal{C} = \{C_1, \dots, C_M\}$, \;\; with embeddi
 \end{frame}
 
 
+\begin{frame}{Training data: where do the ensembles come from?}
+
+\begin{columns}[T]
+  \begin{column}{.32\textwidth}
+    \begin{mybox}[equal height group=ens-data]{blue}{mdCATH-div}
+    \footnotesize Homology-deduplicated mdCATH \cite{mdcath}: $\sim$\textbf{5{,}400} CATH protein domains, $5$ temperatures, $5$ MD replicas each. Deduplicated at the CATH H-superfamily level to prevent train/test leakage.
+    \end{mybox}
+  \end{column}
+  \begin{column}{.32\textwidth}
+    \begin{mybox}[equal height group=ens-data]{blue}{MISATO}
+    \footnotesize $\sim$\textbf{17{,}000} protein--ligand complexes \cite{misato} from PDBbind with all-atom MD trajectories. Complements mdCATH with binding-site dynamics.
+    \end{mybox}
+  \end{column}
+  \begin{column}{.32\textwidth}
+    \begin{mybox}[equal height group=ens-data]{vugold}{AFsample2 (augmentation)}
+    \footnotesize When MD data is missing, we generate surrogate ensembles with \textbf{AFsample2} \cite{afsample2} and treat them as additional training signal (\ensembits\_aug).
+    \end{mybox}
+  \end{column}
+\end{columns}
+
+\end{frame}
+
+
 \begin{frame}{\ensembits: problem formulation}
 
 \begin{mybox}{blue}{Inputs}
@@ -248,29 +330,25 @@ $T : \displaystyle \bigcup_{P \ge 1} \bigl(\mathbb{R}^{D_f}\bigr)^P \;\longright
 \end{frame}
 
 
-\begin{frame}{Four challenges that ruled out off-the-shelf tokenizers}
+\begin{frame}{Three challenges that ruled out off-the-shelf tokenizers}
 
 \begin{columns}[T]
-  \begin{column}{.48\textwidth}
+  \begin{column}{.32\textwidth}
     \onslide<1->{%
     \begin{mybox}[equal height group=ens-challenges]{red}{1. \,Permutation invariance}
-    \footnotesize Frames in $\mathcal{P}$ have no canonical order. The encoder must produce the same token for any permutation of $\{x^1, \dots, x^P\}$.
-    \end{mybox}}
-    \vspace{.4em}
-    \onslide<2->{%
-    \begin{mybox}[equal height group=ens-challenges]{blue}{2. \,$P$-agnostic}
-    \footnotesize The same model must handle ensembles of \emph{any} size --- from $P\!=\!1$ static frame up to thousands of MD snapshots.
+    \footnotesize Frames in $\mathcal{P}$ have no canonical order.
     \end{mybox}}
   \end{column}
-  \begin{column}{.48\textwidth}
-    \onslide<3->{%
-    \begin{mybox}[equal height group=ens-challenges]{mpigreen}{3. \,Set-valued reconstruction}
-    \footnotesize Decoding has to output a \emph{multiset} of $P$ descriptors. Standard MSE assumes a fixed ordering --- which doesn't exist here.
+  \begin{column}{.32\textwidth}
+    \onslide<2->{%
+    \begin{mybox}[equal height group=ens-challenges]{blue}{2. \,Variable ensemble sizes}
+    \footnotesize Handle any $P$, from one static frame to thousands of MD snapshots.
     \end{mybox}}
-    \vspace{.4em}
-    \onslide<4->{%
-    \begin{mybox}[equal height group=ens-challenges]{vugold}{4. \,Static-frame queries}
-    \footnotesize At test time we usually have just one frame (an AF prediction). The tokenizer must still emit a useful dynamic token.
+  \end{column}
+  \begin{column}{.32\textwidth}
+    \onslide<3->{%
+    \begin{mybox}[equal height group=ens-challenges]{vugold}{3. \,Static-to-dynamics reconstruction}
+    \footnotesize Map static (AF) inputs to dynamics-aware tokens; decode to a multiset of frames.
     \end{mybox}}
   \end{column}
 \end{columns}
@@ -278,7 +356,7 @@ $T : \displaystyle \bigcup_{P \ge 1} \bigl(\mathbb{R}^{D_f}\bigr)^P \;\longright
 \end{frame}
 
 
-\begin{frame}{Challenges 1 \& 2 (\textcolor{red!70!black}{permutation invariance}, \textcolor{blue!70!black}{$P$-agnostic}): set encoder + RVQ}
+\begin{frame}{\ensembits\ learns an alphabet of local protein motions}
 
 \begin{figure}
   \centering
@@ -287,13 +365,14 @@ $T : \displaystyle \bigcup_{P \ge 1} \bigl(\mathbb{R}^{D_f}\bigr)^P \;\longright
 
 \vspace{-.2em}
 \scriptsize
-PerceiverIO-style \textbf{set encoder}: shared per-element MLP $\rightarrow$ learnable queries cross-attend with softmax (perm.-invariant, accepts any $P$) $\rightarrow$ latent $z$.\;
-\textbf{Residual VQ-VAE} \cite{RVQVAE}: \,$q = \sum_{\ell=1}^{K} C^{\ell}_{c_\ell}$, \,$c_\ell = \operatorname*{argmin}_i \|\rho_{\ell-1} - C^{\ell}_i\|$.
+\centering PerceiverIO-style set encoder (perm.-inv., $P$-agnostic) $\rightarrow$ latent $z$ $\rightarrow$ residual VQ-VAE \cite{RVQVAE} $\rightarrow$ token.
 
 \end{frame}
 
 
-\begin{frame}{Challenge 3 (\textcolor{mpigreen!70!black}{set-valued reconstruction}): Hungarian-matched loss}
+
+
+\begin{frame}{Hungarian-matched loss \,---\, \textcolor{red!70!black}{permutation invariance}}
 
 \footnotesize
 The decoder outputs $\hat{F}_r = \{\hat{\mathbf{f}}^1_r, \dots, \hat{\mathbf{f}}^P_r\}$ --- a \emph{multiset}, no canonical order. \textbf{Standard MSE doesn't apply}: which prediction matches which target?
@@ -317,7 +396,7 @@ The decoder outputs $\hat{F}_r = \{\hat{\mathbf{f}}^1_r, \dots, \hat{\mathbf{f}}
 \end{frame}
 
 
-\begin{frame}{Challenge 4 (\textcolor{vugold!70!black}{static-frame queries}): single-frame-to-token distillation}
+\begin{frame}{Single-frame-to-token distillation \,---\, \textcolor{blue!70!black}{variable ensemble sizes} + \textcolor{vugold!70!black}{static-to-dynamics reconstruction}}
 
 \footnotesize
 At test time we typically have \textbf{one} frame (an AlphaFold prediction) --- not an ensemble. Can the tokenizer still emit a useful \emph{dynamics-aware} token?
@@ -347,6 +426,8 @@ At test time we typically have \textbf{one} frame (an AlphaFold prediction) --- 
 \end{frame}
 
 
+
+
 \begin{frame}{The learned alphabet captures distinct motion regimes}
 
 \begin{columns}[T]
@@ -374,57 +455,16 @@ At test time we typically have \textbf{one} frame (an AlphaFold prediction) --- 
 \end{frame}
 
 
-\begin{frame}{Probe 1: does the token encode flexibility? \,---\, RMSF prediction}
-
-\centering
-\footnotesize
-\renewcommand{\arraystretch}{1.05}
-\textbf{Spearman correlation: token $\rightarrow$ per-residue C$_\alpha$ RMSF} (avg over 10 seeds)\\[.3em]
-\begin{tabular}{l c c c}
-\toprule
-\textbf{Tokenizer} & \textbf{mdCATH-div} & \textbf{MISATO (seq)} & \textbf{MISATO (struct)} \\
-\midrule
-\textit{single-frame} & & & \\
-3Di tokens         & 0.337 & 0.360 & 0.302 \\
-ESM3struct         & 0.365 & 0.461 & 0.411 \\
-AminoAseed         & \underline{0.408} & \underline{0.500} & \underline{0.488} \\
-\textbf{\ensembits, $P\!=\!1$ (SFTD)} & \textbf{0.458} & \textbf{0.513} & \textbf{0.531} \\
-\midrule
-\textit{multi-frame} & & & \\
-ProtProfileMD\_K   & 0.579 & 0.420 & 0.367 \\
-Vote\_3Di          & 0.429 & 0.366 & 0.323 \\
-\textbf{\ensembits, $P\!=\!\text{full}$} & \textbf{0.604} & \textbf{0.532} & \textbf{0.550} \\
-\bottomrule
-\end{tabular}
-
-\vspace{.4em}
-\begin{mybox}{green}{Headline}
-\footnotesize \ensembits\ \textbf{leads every column}, in both single-frame (thanks to SFTD) and multi-frame settings. The dynamics-aware token actually carries flexibility information.
-\end{mybox}
-
-\end{frame}
-
-
 \begin{frame}{Probe 2: function-prediction skill across MISATO tasks}
 
-\begin{columns}
-  \begin{column}{.62\textwidth}
-    \begin{figure}
-      \centering
-      \includegraphics[width=\textwidth]{ensembits_downstream.pdf}
-    \end{figure}
-    \footnotesize {\color{mpigray}Skill-score radar across MISATO tasks (EC, GO, binding-site, binding-affinity) on 3 ProteinShake splits. Inner = random-token floor; outer solid = ESM3struct on the same split.}
-  \end{column}
-  \begin{column}{.35\textwidth}
-    \footnotesize
-    \begin{mybox}{green}{Binding tasks}
-    \footnotesize \ensembits\ matches or \textbf{exceeds} all baselines on binding-site / affinity in every split. Largest gains on the \emph{structure} split (skill up to $2.08$ on binding-site AP).
-    \end{mybox}
-    \begin{mybox}{blue}{EC / GO}
-    \footnotesize Competitive on sequence \& random splits; trails ESM3struct on a couple of EC depths where fold-conditioned function dominates.
-    \end{mybox}
-  \end{column}
-\end{columns}
+\begin{figure}
+  \centering
+  \includegraphics[width=\textwidth]{ensembits_downstream.pdf}
+\end{figure}
+
+\vspace{-.2em}
+\footnotesize {\color{mpigray}Skill-score radar on MISATO tasks (EC, GO, binding-site, binding-affinity), three ProteinShake splits. Inner dashed = random-token floor; outer solid = ESM3struct.}\;
+\textbf{\ensembits\ matches or exceeds all baselines on binding-site / affinity in every split} (skill up to $2.08$ on the structure split), and stays competitive on EC / GO except a couple of fold-conditioned EC depths.
 
 \end{frame}
 
@@ -462,13 +502,14 @@ ESM3struct + ESM2 & 0.515 & $+0.030$ & $+6.3\%$ \\
 \end{frame}
 
 
-\begin{frame}{Arc 1 wrap-up}
+\begin{frame}{\ensembits\ takeaways}
 
 \begin{mybox}{blue}{Takeaways}
 \begin{itemize}
-  \item AF gave us static folds; the next layer is \textbf{conformational ensembles}.
   \item Tokenizers (BPE, 3Di, ESM3) reshaped how we model sequence and static structure --- \emph{dynamics} needs the same treatment.
-  \item \ensembits: a permutation-invariant, $P$-agnostic tokenizer that lets static models speak the language of motion.
+  \item \ensembits: a permutation-invariant, $P$-agnostic, SE(3)-invariant tokenizer of conformational ensembles.
+  \item The learned alphabet captures coherent local motion regimes and \textbf{leads every column} of the RMSF probe (single-frame, thanks to SFTD, \emph{and} multi-frame).
+  \item Function-prediction skill: matches or exceeds static tokenizers on binding-site / affinity tasks.
 \end{itemize}
 \end{mybox}
 
@@ -476,7 +517,6 @@ ESM3struct + ESM2 & 0.515 & $+0.030$ & $+6.3\%$ \\
 \begin{itemize}
   \item Can ensemble tokens scale into a true \textbf{dynamic protein language model}?
   \item Which dynamics matter for which functions?
-  \item How well do current ensemble predictors actually do? (See appendix: \unicorne\ benchmark.)
 \end{itemize}
 \end{mybox}
 
@@ -484,30 +524,30 @@ ESM3struct + ESM2 & 0.515 & $+0.030$ & $+6.3\%$ \\
 
 
 %==============================================================
-\section{Arc 2 \,\textbar\, Substructures: a needle-in-a-haystack problem}
+% Arc 2 — Substructures: a needle-in-a-haystack problem (no section page)
 %==============================================================
 
 \begin{frame}{Function lives in tiny, conserved substructures}
 
 \begin{columns}
-  \begin{column}{.45\textwidth}
+  \begin{column}{.62\textwidth}
     \begin{figure}
       \centering
       \includegraphics[width=\textwidth]{modules_nussinov.png}
     \end{figure}
-    \footnotesize {\color{mpigray}\textit{Recurrent structural modules within larger biomolecules.\footnote{\href{https://doi.org/10.1186/gb-2007-8-5-r92}{doi.org/10.1186/gb-2007-8-5-r92} \,(\textit{Genome Biology}, 2007).}}}
+    \scriptsize {\color{mpigray}\textit{Recurrent structural modules within larger biomolecules.\footnote{\href{https://doi.org/10.1186/gb-2007-8-5-r92}{doi.org/10.1186/gb-2007-8-5-r92} \,(\textit{Genome Biology}, 2007).}}}
   \end{column}
-  \begin{column}{.52\textwidth}
-    \footnotesize
+  \begin{column}{.35\textwidth}
+    \scriptsize
     \begin{itemize}
-      \item \textbf{Serine protease catalytic triad} (His-Asp-Ser): \textbf{3 residues} drive catalysis out of $\sim$250.
-      \item \textbf{Walker A / P-loop} (GxxxxGK[ST]): \textbf{8 residues} define NTP-binding across billions of proteins.
-      \item \textbf{TIM-barrel active sites}: 5--10-residue motifs recur across an entire fold class.
-      \item \textbf{Zinc fingers / EF-hands / Greek keys}: short geometric motifs reused across unrelated proteins.
+      \item \textbf{Ser protease catalytic triad}: 3 residues out of $\sim$250.
+      \item \textbf{Walker A / P-loop}: 8 residues for NTP-binding.
+      \item \textbf{TIM-barrel active sites}: 5--10-residue motifs across a fold class.
+      \item \textbf{Zn fingers, EF-hands, Greek keys}: short geometric motifs reused across unrelated proteins.
     \end{itemize}
-    \vspace{.4em}
+    \vspace{.3em}
     \begin{mybox}{blue}{Observation}
-    \footnotesize $<\!\!5\%$ of residues do most of the work --- the functional unit is a \textbf{substructure}, not the whole protein.
+    \scriptsize Functional unit is a \textbf{substructure}, not the whole protein.
     \end{mybox}
   \end{column}
 \end{columns}
@@ -530,10 +570,10 @@ ESM3struct + ESM2 & 0.515 & $+0.030$ & $+6.3\%$ \\
   \end{column}
   \begin{column}{.45\textwidth}
     \footnotesize
-    Why this search is hard:
+    \textbf{Why this search is hard:}
     \begin{itemize}
-      \item Substructures are often \textbf{discontinuous in sequence} --- residues 100+ apart can sit adjacent in 3D, so sliding-window enumeration doesn't apply.
-      \item \textbf{Top-down} (PROSITE / curated motif DBs): limited to what's already known.
+      \item Substructures are often \textbf{discontinuous in sequence}.
+      \item \textbf{Top-down} (PROSITE / motif DBs): limited to what's known.
       \item \textbf{Bottom-up} (explicit enumeration): explodes; no functional signal.
       \item \textbf{Whole-protein models}: ignore the local structure that does the work.
     \end{itemize}
@@ -548,20 +588,44 @@ A way to extract function-relevant substructures \textbf{differentiably} from ra
 \end{frame}
 
 
-\begin{frame}{Question 2: Can we learn to extract the needle?}
-
-\begin{mybox}{blue}{\textbf{Question 2}}
+\begin{frame}[plain]
+\vfill
 \centering
-Can we discover function-relevant substructures \emph{differentiably} from structure alone --- without enumeration or a motif library?
-\end{mybox}
+{\Huge \textcolor{vugold}{\textbf{\bioblobs}}}\\[1em]
+{\Large \itshape Unsupervised Discovery of Functional Substructures for Protein Function Prediction}\\[1.5em]
+\begin{minipage}{.85\textwidth}
+\centering
+\begin{tabular}{c c}
+  \includegraphics[height=.32\textheight]{allen.png} & \includegraphics[height=.28\textheight]{qr_bioblobs.png}\\[.3em]
+  \footnotesize Allen Wang & \footnotesize \href{https://arxiv.org/abs/2510.01632}{arxiv.org/abs/2510.01632}
+\end{tabular}
+\end{minipage}
+\vfill
+\end{frame}
 
-\vspace{1em}
-\textbf{Our approach: \bioblobs}
-\begin{itemize}
-  \item End-to-end model that learns to \textbf{select} a sparse set of cohesive substructures (``blobs'').
-  \item No motif library, no enumeration --- gradient descent on a function-prediction loss.
-  \item Encoder-agnostic: plug in any modern protein structure encoder.
-\end{itemize}
+
+\begin{frame}{Three design requirements for substructure mining}
+
+\begin{columns}[T]
+  \begin{column}{.32\textwidth}
+    \onslide<1->{%
+    \begin{mybox}[equal height group=bb-reqs]{mpigreen}{1. \,Sparse \& adaptive}
+    \footnotesize Functional substructures span \textbf{different topologies and sizes} depending on function --- catalytic triads to full Rossmann cores. The model must adapt.
+    \end{mybox}}
+  \end{column}
+  \begin{column}{.32\textwidth}
+    \onslide<2->{%
+    \begin{mybox}[equal height group=bb-reqs]{blue}{2. \,Unsupervised}
+    \footnotesize We rarely have substructure-level labels --- only \textbf{protein-level} labels (e.g.\ EC, GO). Sites must emerge from end-task supervision alone.
+    \end{mybox}}
+  \end{column}
+  \begin{column}{.32\textwidth}
+    \onslide<3->{%
+    \begin{mybox}[equal height group=bb-reqs]{vugold}{3. \,Interpretable}
+    \footnotesize Each prediction must be \emph{readable}: which substructures drove it, and with how much weight.
+    \end{mybox}}
+  \end{column}
+\end{columns}
 
 \end{frame}
 
@@ -584,182 +648,65 @@ Can we discover function-relevant substructures \emph{differentiably} from struc
 \end{frame}
 
 
-\begin{frame}{Four design requirements for substructure mining}
+\begin{frame}{Neural blob partitioner \,---\, \textcolor{mpigreen!70!black}{\textit{sparse \& adaptive}}, \textcolor{blue!70!black}{\textit{unsupervised}}}
 
 \begin{columns}[T]
-  \begin{column}{.48\textwidth}
-    \onslide<1->{%
-    \begin{mybox}[equal height group=bb-reqs]{red}{1. \,Differentiable}
-    \footnotesize End-to-end gradient flow through selection \emph{and} expansion --- no discrete sampling barriers, no policy gradients.
-    \end{mybox}}
-    \vspace{.4em}
-    \onslide<2->{%
-    \begin{mybox}[equal height group=bb-reqs]{blue}{2. \,Unsupervised}
-    \footnotesize No residue-level labels at training. Only the protein-level function loss; sites must \emph{emerge} as a side-effect.
-    \end{mybox}}
+  \begin{column}{.5\textwidth}
+    \begin{figure}
+      \centering
+      \includegraphics[width=\textwidth]{partitioiner_bioblobs.pdf}
+    \end{figure}
   \end{column}
   \begin{column}{.48\textwidth}
-    \onslide<3->{%
-    \begin{mybox}[equal height group=bb-reqs]{mpigreen}{3. \,Sparse \& adaptive}
-    \footnotesize $<\!15\%$ of residues cover the prediction; blob scale must adapt from catalytic triads to full Rossmann cores.
-    \end{mybox}}
-    \vspace{.4em}
-    \onslide<4->{%
-    \begin{mybox}[equal height group=bb-reqs]{vugold}{4. \,Interpretable}
-    \footnotesize Each prediction must be \emph{readable}: which substructures drove it, with how much weight.
-    \end{mybox}}
+    \scriptsize
+    \textbf{(1) Differentiable seed selection.}\\
+    Score each residue, draw $K$ seeds sequentially via temperature-scaled softmax + straight-through one-hot:
+    \vspace{-.3em}
+    \[
+      \mathbf{w}^{(k)} = \operatorname{softmax}(\tilde{\mathbf{s}}^{(k)}/\tau_{\text{seed}}).
+    \]
+
+    \textbf{(2) Spatial expansion} around each seed.
+    Each candidate $i$ in radius $r$ gets two signals:
+    \vspace{-.3em}
+    \[
+      a_{ki} = \tfrac{(\mathbf{W}_q\mathbf{z}^{(k)}_s)^\top \mathbf{W}_k\mathbf{z}_i}{\sqrt{d_a}}, \quad
+      \rho_{ki} = \max\!\bigl(0,\, 1-\tfrac{\|\mathbf{x}_i-\mathbf{x}^{(k)}_s\|}{r}\bigr).
+    \]
+    Soft membership: $m_{ki} = \sigma((a_{ki} + \lambda_\rho \rho_{ki})/\tau_{\text{mem}})$.
+
+    \textbf{(3) Hoyer-Square sparsity.}\\
+    Scale-invariant, \emph{per-blob} regularizer that lets each blob settle at its own compact size:
+    \vspace{-.3em}
+    \[
+      \mathrm{HS}_k = \tfrac{1}{n_k}\!\bigl(\tfrac{\|\mathbf{m}_k\|_1}{\|\mathbf{m}_k\|_2}\bigr)^{\!2}, \;\; \mathcal{L} = \mathcal{L}_{\text{task}} + \lambda_{\text{H}}\,\mathcal{L}_{\text{Hoyer}}.
+    \]
   \end{column}
 \end{columns}
 
 \end{frame}
 
 
-\begin{frame}{\textcolor{red!70!black}{Req. 1} (differentiable): seed selection via straight-through}
-
-\centering
-\begin{tikzpicture}[font=\sffamily\footnotesize, >=stealth,
-  res/.style={circle, draw, fill=mpiblue!10, minimum size=0.42cm, inner sep=1pt}]
-% Residue circles
-\foreach \i in {1,...,14} {
-  \node[res] (r\i) at (\i*0.55, 0) {\tiny\i};
-}
-% Score bars above each residue
-\foreach \i/\h in {1/0.25, 2/0.35, 3/0.55, 4/0.40, 5/0.30, 6/1.10, 7/0.85, 8/0.40, 9/0.30, 10/0.95, 11/0.45, 12/0.30, 13/0.65, 14/0.25} {
-  \draw[fill=mpiblue!55, draw=mpiblue!70] (\i*0.55-0.13, 0.45) rectangle (\i*0.55+0.13, 0.45+\h*0.5);
-}
-% Highlight pick (residue 6, highest score)
-\node[circle, draw=mpired, very thick, fill=mpired!30, minimum size=0.55cm, inner sep=1pt] at (6*0.55, 0) {\tiny\textbf{6}};
-% Labels
-\node[above, font=\scriptsize, align=center] at (4, 1.4) {scores $s_i$\,$\rightarrow$\,$\mathbf{w}^{(k)}=\operatorname{softmax}(\tilde{\mathbf{s}}/\tau_{\text{seed}})$\\$\rightarrow$ straight-through one-hot pick};
-\node[below, font=\scriptsize, mpired] at (6*0.55, -0.4) {\textbf{seed}};
-% Step 2 (after mask)
-\node[font=\scriptsize, align=center] at (10.5, -0.4) {next step: mask\\\& pick again};
-\end{tikzpicture}
-
-\vspace{.4em}
-\footnotesize
-\textbf{Goal:} pick $K$ anchor residues sequentially, differentiably.
-
-\vspace{.2em}
-\textbf{Score $\rightarrow$ softmax $\rightarrow$ ST estimator:}
-\vspace{-.4em}
-\[
-\mathbf{w}^{(k)} \;=\; \operatorname{softmax}\bigl(\tilde{\mathbf{s}}^{(k)} / \tau_{\text{seed}}\bigr), \quad
-\tilde{\mathbf{w}}^{(k)} = \mathbf{e}^{(k)} + \bigl(\mathbf{w}^{(k)} - \operatorname{sg}(\mathbf{w}^{(k)})\bigr).
-\]
-\vspace{-.3em}
-
-$\tau_{\text{seed}}$ decays per epoch $\rightarrow$ exploration early, deterministic late.
-
-\end{frame}
-
-
-\begin{frame}{\textcolor{red!70!black}{Req. 1} + \textcolor{mpigreen!70!black}{Req. 3} (differentiable + sparse): spatial expansion}
+\begin{frame}{MIL aggregation \,---\, \textcolor{vugold!70!black}{\textit{interpretable}}, \textcolor{blue!70!black}{\textit{unsupervised}}}
 
 \begin{columns}[T]
-\begin{column}{.42\textwidth}
-\centering
-\begin{tikzpicture}[font=\sffamily\footnotesize, >=stealth]
-% Out-of-radius residues (always visible, faint)
-\node[circle, draw=mpigray, fill=white, minimum size=0.25cm] at (2.5, -0.6) {};
-\node[circle, draw=mpigray, fill=white, minimum size=0.25cm] at (-2.4, 1.2) {};
-\node[circle, draw=mpigray, fill=white, minimum size=0.25cm] at (2.3, 1.4) {};
-
-% Seed (always)
-\node[circle, fill=mpired, minimum size=0.55cm, inner sep=1pt, text=white, font=\bfseries\scriptsize] at (0,0) {S};
-
-% Step 2: radius circle
-\draw[dashed, mpigray, thick, visible on=<2->] (0,0) circle (1.9);
-\node[font=\scriptsize, mpigray, visible on=<2->] at (1.5, 1.55) {radius $r$};
-
-% Step 3: candidate residues — uniform fill before signals
-\node[circle, fill=mpiblue!40, minimum size=0.36cm, visible on=<3>] at (0.65, 0.7) {};
-\node[circle, fill=mpiblue!40, minimum size=0.36cm, visible on=<3>] at (-0.55, 0.5) {};
-\node[circle, fill=mpiblue!40, minimum size=0.36cm, visible on=<3>] at (-0.9, -0.95) {};
-\node[circle, fill=mpiblue!40, minimum size=0.36cm, visible on=<3>] at (0.25, -0.7) {};
-\node[circle, fill=mpiblue!40, minimum size=0.36cm, visible on=<3>] at (1.55, 0.5) {};
-\node[circle, fill=mpiblue!40, minimum size=0.36cm, visible on=<3>] at (-1.7, 0.2) {};
-\node[font=\scriptsize, anchor=north, visible on=<3>] at (0, -2.1) {candidate set $\mathcal{C}^{(k)}$};
-
-% Step 4: color = attention (uniform size)
-\node[circle, fill=mpiblue!90, minimum size=0.36cm, visible on=<4>] at (0.65, 0.7) {};
-\node[circle, fill=mpiblue!25, minimum size=0.36cm, visible on=<4>] at (-0.55, 0.5) {};
-\node[circle, fill=mpiblue!75, minimum size=0.36cm, visible on=<4>] at (-0.9, -0.95) {};
-\node[circle, fill=mpiblue!60, minimum size=0.36cm, visible on=<4>] at (0.25, -0.7) {};
-\node[circle, fill=mpiblue!50, minimum size=0.36cm, visible on=<4>] at (1.55, 0.5) {};
-\node[circle, fill=mpiblue!20, minimum size=0.36cm, visible on=<4>] at (-1.7, 0.2) {};
-
-% Step 5: color = attention AND size = proximity
-\node[circle, fill=mpiblue!90, minimum size=0.50cm, visible on=<5->] at (0.65, 0.7) {};
-\node[circle, fill=mpiblue!25, minimum size=0.30cm, visible on=<5->] at (-0.55, 0.5) {};
-\node[circle, fill=mpiblue!75, minimum size=0.36cm, visible on=<5->] at (-0.9, -0.95) {};
-\node[circle, fill=mpiblue!60, minimum size=0.44cm, visible on=<5->] at (0.25, -0.7) {};
-\node[circle, fill=mpiblue!50, minimum size=0.22cm, visible on=<5->] at (1.55, 0.5) {};
-\node[circle, fill=mpiblue!20, minimum size=0.18cm, visible on=<5->] at (-1.7, 0.2) {};
-
-% Legend
-\node[font=\scriptsize, visible on=<4->] at (0, -2.5) {color $=$ attention $a_{ki}$};
-\node[font=\scriptsize, visible on=<5->] at (0, -2.85) {size $=$ proximity $\rho_{ki}$};
-\end{tikzpicture}
-\end{column}
-\begin{column}{.55\textwidth}
-\footnotesize
-\textbf{Goal:} grow each seed into a soft, \emph{spatially local} substructure.
-
-\vspace{.3em}
-\textbf{Candidate set} (within radius $r$ of the seed):
-\;\;$\mathcal{C}^{(k)} = \{i : \|\mathbf{x}_i - \mathbf{x}^{(k)}_{\text{seed}}\|_2 \le r\}.$
-
-\vspace{.3em}
-\textbf{Two complementary signals} for each candidate $i$:
-\vspace{-.2em}
-\[
-a_{ki} = \frac{(\mathbf{W}_q\,\mathbf{z}^{(k)}_{\text{seed}})^\top (\mathbf{W}_{\text{key}}\,\mathbf{z}_i)}{\sqrt{d_a}}
-\quad\textit{(attention)}
-\]
-\vspace{-.5em}
-\[
-\rho_{ki} = \max\!\Bigl(0,\, 1 - \tfrac{\|\mathbf{x}_i - \mathbf{x}^{(k)}_{\text{seed}}\|_2}{r}\Bigr)
-\qquad\textit{(linear proximity bias)}
-\]
-
-\textbf{Soft membership} $\mathbf{M}\in[0,1]^{K\times N}$:
-\;\;$m_{ki} = \sigma\!\bigl((a_{ki} + \lambda_\rho\,\rho_{ki})/\tau_{\text{mem}}\bigr).$
-\end{column}
+  \begin{column}{.6\textwidth}
+    \begin{figure}
+      \centering
+      \includegraphics[width=\textwidth]{blobs_mil.pdf}
+    \end{figure}
+  \end{column}
+  \begin{column}{.37\textwidth}
+    \footnotesize
+    \textbf{(1) Blob embed:} $\mathbf{b}_k = \tfrac{\sum_i m_{ki}\, \mathbf{z}_i}{\sum_i m_{ki} + \varepsilon}$.\\[.4em]
+    \textbf{(2) Attention score:} $\alpha_k = \tfrac{\exp(\mathbf{w}_a^\top \mathbf{b}_k)}{\sum_j \exp(\mathbf{w}_a^\top \mathbf{b}_j)}$.\\[.4em]
+    \textbf{(3) Protein-level:} $\mathbf{z}_{\text{bag}} = \sum_k \alpha_k\, \mathbf{u}_k \rightarrow$ classifier.
+    \vspace{.4em}
+    \begin{mybox}{vugold}{Interpretability}
+    \footnotesize $\alpha_k$ is a \emph{readable per-blob importance} --- shows which substructures drove the prediction.
+    \end{mybox}
+  \end{column}
 \end{columns}
-
-\vspace{.3em}
-\begin{mybox}{blue}{Why both?}
-\footnotesize Pure attention $\rightarrow$ semantically similar but distant residues merge.\,\, Pure proximity $\rightarrow$ blobs collapse to spheres regardless of function.\,\, The product captures both.
-\end{mybox}
-
-\end{frame}
-
-
-\begin{frame}{\textcolor{blue!70!black}{Req. 2} + \textcolor{mpigreen!70!black}{3} + \textcolor{vugold!70!black}{4}: MIL aggregation \,+\, Hoyer sparsity}
-
-\footnotesize
-\textbf{(a) Blob embeddings} as membership-weighted residue means:
-\,\,$\mathbf{b}_k = \dfrac{\sum_i m_{ki}\, \mathbf{z}_i}{\sum_i m_{ki} + \varepsilon}.$
-
-\vspace{.3em}
-\textbf{(b) Attention-based MIL aggregation} \cite{deepfri}: each blob gets a learned importance score
-$\;\alpha_k = \dfrac{\exp(\mathbf{w}_a^\top \mathbf{b}_k + c_a)}{\sum_j \exp(\mathbf{w}_a^\top \mathbf{b}_j + c_a)}$, \,
-protein-level rep $\mathbf{z}_{\text{bag}} = \sum_k \alpha_k\, \mathbf{u}_k$ feeds the classifier.
-
-\vspace{.4em}
-\textbf{(c) Sparsity matters.} Without regularization the partitioner absorbs everything within radius $r$ --- defeating the point. We add the scale-invariant \textbf{Hoyer-Square} sparseness per blob:
-\vspace{-.3em}
-\[
-\mathrm{HS}_k \;=\; \tfrac{1}{n_k}\!\left(\tfrac{\lVert\mathbf{m}_k\rVert_1}{\lVert\mathbf{m}_k\rVert_2}\right)^{\!2} \;\in\; [\tfrac{1}{n_k},\,1].
-\qquad
-\mathcal{L} \;=\; \mathcal{L}_{\text{task}} + \lambda_{\text{H}}\,\mathcal{L}_{\text{Hoyer}}.
-\]
-
-\vspace{.2em}
-\begin{mybox}{green}{Adaptive scale}
-\footnotesize Hoyer is per-blob and shape-only $\rightarrow$ different blobs settle at \emph{different compact sizes}, from 3-residue catalytic triads to 30-residue Rossmann cores.
-\end{mybox}
 
 \end{frame}
 
@@ -827,22 +774,15 @@ protein-level rep $\mathbf{z}_{\text{bag}} = \sum_k \alpha_k\, \mathbf{u}_k$ fee
   \centering
   \includegraphics[width=\textwidth]{bioblobs_csa.pdf}
 \end{figure}
-\footnotesize {\color{mpigray}M-CSA catalytic-site recovery vs.\ blob count.}
 
-\vspace{.2em}
-\begin{mybox}{green}{Results}
-\footnotesize
-\begin{itemize}
-  \item Matches DeepFRI \cite{deepfri} on EC/GO with $<\!15\%$ of residues.
-  \item Recovers experimentally-validated M-CSA catalytic sites \emph{never seen in training}.
-  \item Blob scale \textbf{adapts} per protein --- triads on enzymes, full domains where the function demands it.
-\end{itemize}
-\end{mybox}
+\vspace{-.1em}
+\centering \scriptsize {\color{mpigray}M-CSA catalytic-site recovery vs.\ blob count.}\;
+\textbf{Matches DeepFRI \cite{deepfri} with $<\!15\%$ of residues}; recovers M-CSA sites \emph{never seen in training}; blob scale \textbf{adapts} from triads to full domains.
 
 \end{frame}
 
 
-\begin{frame}{Arc 2 wrap-up}
+\begin{frame}{\bioblobs\ takeaways}
 
 \begin{mybox}{blue}{Takeaways}
 \begin{itemize}
@@ -869,106 +809,27 @@ protein-level rep $\mathbf{z}_{\text{bag}} = \sum_k \alpha_k\, \mathbf{u}_k$ fee
 
 \begin{frame}{RNA is the next frontier of the druggable genome}
 
-\begin{columns}
+\begin{columns}[T]
   \begin{column}{.5\textwidth}
     \begin{figure}
       \centering
-      \includegraphics[height=.75\textheight]{pie_rna.png}
+      \includegraphics[height=.78\textheight]{pie_rna.png}
     \end{figure}
+    \scriptsize {\color{mpigray}\textit{Warner et al., NRDD 2018 \cite{warner}.}}
   \end{column}
-  \begin{column}{.45\textwidth}
-    \begin{itemize}
-      \item $\sim$85\% of the human transcriptome is \textbf{non-coding RNA}, yet almost every drug targets a protein.
-      \item RNA \textbf{folds} and forms binding pockets like proteins do, but the toolchain doesn't exist.
-      \item \textbf{Risdiplam} (SMA, 2020): first non-ribosomal small-molecule RNA drug --- proof of principle.
-    \end{itemize}
-    \vspace{.5em}
-    \begin{mybox}{blue}{Opportunity}
-    \footnotesize A near-untouched target space. We need ML tools that scale RNA-ligand modeling to the \emph{drug-discovery pipeline}.
-    \end{mybox}
-  \end{column}
-\end{columns}
-
-\vspace{.3em}
-\footnotesize {\color{mpigray}\textit{Pie: Warner, Hajdin \& Weeks, Nature Reviews Drug Discovery (2018) \cite{warner}.}}
-
-\end{frame}
-
-
-\begin{frame}{Question 3: Can we do ML-driven virtual screening for RNA?}
-
-\begin{mybox}{blue}{\textbf{Question 3}}
-\centering
-Can we screen millions of compounds against RNA targets with \emph{ML speed} and \emph{docking accuracy}?
-\end{mybox}
-
-\vspace{.4em}
-\begin{columns}[T]
-  \begin{column}{.45\textwidth}
-    \begin{figure}
-      \centering
-      \includegraphics[width=\textwidth, trim=0 426 435 0, clip]{rnaddreview_chemspace.pdf}
-    \end{figure}
-    \footnotesize {\color{mpigray}PDB structural data: protein vs. RNA --- order-of-magnitude gap. Review: Karroucha et al.\ \cite{rnaddreview}.}
-  \end{column}
-  \begin{column}{.52\textwidth}
-    \footnotesize
-    What makes RNA hard:
-    \begin{itemize}
-      \item \textbf{Data scarcity}: $\sim$8.7k RNA structures in PDB vs.\ $\sim$230k proteins.
-      \item \textbf{Non-canonical base pairing} (Leontis--Westhof) drives binding pockets --- ignored by sequence-only models.
-      \item \textbf{Few labelled RNA--ligand complexes} (\,$\sim$1{,}740): too few for end-to-end supervised learning.
-      \item \textbf{Specific vs.\ non-specific} binding modes: distinguishing real druggable pockets from generic stacking sites is itself hard.
-    \end{itemize}
-  \end{column}
-\end{columns}
-
-\end{frame}
-
-
-\begin{frame}{Specific vs.\ non-specific: what counts as a druggable RNA pocket}
-
-\begin{columns}
-  \begin{column}{.62\textwidth}
+  \begin{column}{.47\textwidth}
     \begin{figure}
       \centering
       \includegraphics[width=\textwidth]{rnaddreview_binding_sites.pdf}
     \end{figure}
-    \footnotesize {\color{mpigray}Specific (FMN riboswitch) vs.\ non-specific (16S rRNA) RNA-small-molecule sites. Karroucha et al.\ \cite{rnaddreview}.}
-  \end{column}
-  \begin{column}{.35\textwidth}
+    \scriptsize {\color{mpigray}\textit{Specific (FMN riboswitch) vs.\ non-specific (16S rRNA) RNA pockets.}}
+
+    \vspace{.4em}
     \footnotesize
     \begin{itemize}
-      \item Riboswitches have \textbf{evolved, well-defined} ligand pockets.
-      \item rRNA sites are large and \textbf{stacking-dominated} --- low specificity.
-      \item Any ML model needs to encode this structural distinction to be useful for drug discovery.
-    \end{itemize}
-    \begin{mybox}{blue}{Implication}
-    \footnotesize Sequence-only screening cannot tell these apart --- structure-based input is required.
-    \end{mybox}
-  \end{column}
-\end{columns}
-
-\end{frame}
-
-
-\begin{frame}{Stepping back: the RNA-targeting drug design landscape}
-
-\begin{columns}
-  \begin{column}{.55\textwidth}
-    \begin{figure}
-      \centering
-      \includegraphics[width=\textwidth]{rnaddreview_pipeline.pdf}
-    \end{figure}
-    \footnotesize {\color{mpigray}Preclinical RNA-DD pipeline: 6 ML task families (binding-site prediction, virtual screening, pose generation, scoring, etc.).}
-  \end{column}
-  \begin{column}{.42\textwidth}
-    \footnotesize
-    Karroucha, Oliver, Stoven, Mallet (in prep.) \cite{rnaddreview}:
-    \begin{itemize}
-      \item Surveys ML methods for every stage of the RNA-DD pipeline.
-      \item \textbf{Most stages are wide open.} Only screening (\rnamigosii) and a handful of pose/scoring tools have shown traction.
-      \item Recurring failure mode: models often capture \textbf{ligand} features, not RNA-specific interactions.
+      \item $\sim$85\% of the human transcriptome is \textbf{non-coding RNA}, yet almost every drug targets a protein.
+      \item RNA \textbf{folds} and forms binding pockets like proteins do.
+      \item \textbf{Risdiplam} (SMA, 2020): first non-ribosomal small-molecule RNA drug.
     \end{itemize}
   \end{column}
 \end{columns}
@@ -976,33 +837,28 @@ Can we screen millions of compounds against RNA targets with \emph{ML speed} and
 \end{frame}
 
 
-\begin{frame}{RNA binders live in a different chemical space than protein binders}
+\begin{frame}[plain]
+\vfill
+\centering
+{\Huge \textcolor{vugold}{\textbf{RNA-targeting drug design review}}}\\[1em]
+{\Large \itshape Karroucha, Oliver, Stoven, Mallet (2025)}\\[1.5em]
+\includegraphics[height=.32\textheight]{qr_rnaddreview.png}\\[.4em]
+\footnotesize \href{https://arxiv.org/abs/2512.15645}{arxiv.org/abs/2512.15645}
+\vfill
+\end{frame}
 
-\begin{columns}[T]
-  \begin{column}{.62\textwidth}
-    \begin{figure}
-      \centering
-      \includegraphics[width=\textwidth]{rnaddreview_chemspace_EF.pdf}
-    \end{figure}
-    \footnotesize {\color{mpigray}t-SNE of \textcolor{red!70!black}{protein} vs.\ \textcolor{blue!70!black}{RNA} binders + per-property distributions. Karroucha et al.\ \cite{rnaddreview}.}
-  \end{column}
-  \begin{column}{.35\textwidth}
-    \footnotesize
-    \textbf{RNA binders are chemically distinct:}
-    \begin{itemize}
-      \item \textbf{No negative charges} --- RNA backbone repels them.
-      \item More \textbf{H-bond donors / acceptors} --- no hydrophobic glue.
-      \item More \textbf{aromatic rings} --- $\pi$-stacking with the bases.
-    \end{itemize}
-    \vspace{.3em}
-    \begin{mybox}{blue}{Implication}
-    \footnotesize Protein-targeted chemical libraries \emph{and} protein-targeted ML models are wrong by construction. RNA needs its own.
-    \end{mybox}
-    \scriptsize \href{https://wisskarrou.github.io/RNA_vs_protein_binders/}{\textit{Explore the chemical space online} $\rightarrow$}
-  \end{column}
-\end{columns}
+
+\begin{frame}{Question 3: Why is RNA-targeted drug design hard?}
+
+\begin{figure}
+  \centering
+  \includegraphics[height=.85\textheight]{rna_stats.pdf}
+\end{figure}
 
 \end{frame}
+
+
+% (Specific vs non-specific binding-site slide merged into "RNA is the next frontier"; chem-space + landscape merged into Q3 challenges)
 
 
 \begin{frame}{General co-folding models still miss RNA: \texttt{Boltz-2} on ROBIN}
@@ -1043,6 +899,39 @@ Can we screen millions of compounds against RNA targets with \emph{ML speed} and
 
 
 
+\begin{frame}{We need better representations of RNA structure}
+
+\begin{figure}
+  \centering
+  \includegraphics[width=.95\textwidth]{rna_25d.png}
+\end{figure}
+
+\vspace{-.2em}
+\footnotesize
+\centering The RNA secondary structure already captures \textbf{non-canonical base pairs} (Leontis--Westhof), but flattening to a graph drops the 3D geometry; full atomistic 3D is expensive. \textbf{2.5D graphs} \cite{rnaglib} keep the topology of the secondary structure \emph{and} the geometry of the binding pocket --- ideal for screening.
+
+\end{frame}
+
+
+\begin{frame}[plain]
+\vfill
+\centering
+{\Huge \textcolor{vugold}{\textbf{\rnamigosii}}}\\[1em]
+{\Large \itshape Semi-supervised learning and large-scale docking data accelerate RNA virtual screening}\\[1.5em]
+\begin{minipage}{.92\textwidth}
+\centering
+\begin{tabular}{c c c c}
+  \includegraphics[height=.22\textheight]{juan.jpg} &
+  \includegraphics[height=.22\textheight]{vincent.png} &
+  \includegraphics[height=.22\textheight]{jerome.jpg} &
+  \includegraphics[height=.22\textheight]{qr_rnamigos2.png} \\[.3em]
+  \scriptsize \begin{tabular}{c}Juan G.\ C.-Pati\~no\\(McGill)\end{tabular} & \scriptsize \begin{tabular}{c}Vincent Mallet\\(\'Ecole des Mines de Paris)\end{tabular} & \scriptsize \begin{tabular}{c}J\'er\^ome Waldisp\"uhl\\(McGill)\end{tabular} & \scriptsize \href{https://www.nature.com/articles/s41467-025-57852-0}{Nat.\ Commun.\ 2025}
+\end{tabular}
+\end{minipage}
+\vfill
+\end{frame}
+
+
 \begin{frame}{\rnamigosii: structure-based RNA virtual screening}
 
 \begin{columns}
@@ -1078,7 +967,6 @@ Can we screen millions of compounds against RNA targets with \emph{ML speed} and
       \centering
       \includegraphics[width=\textwidth]{rnamigos2_fig3.pdf}
     \end{figure}
-    \footnotesize {\color{mpigray}Virtual screening on ChEMBL across 69 RNA pockets vs.\ state-of-the-art docking; pocket perturbation robustness on the right.}
   \end{column}
   \begin{column}{.42\textwidth}
     \begin{mybox}{green}{Results}
@@ -1104,7 +992,7 @@ Can we screen millions of compounds against RNA targets with \emph{ML speed} and
   \begin{column}{.6\textwidth}
     \begin{figure}
       \centering
-      \includegraphics[width=\textwidth]{rnamigos2_fig5.pdf}
+      \includegraphics[height=.75\textheight]{rnamigos2_fig5.pdf}
     \end{figure}
   \end{column}
   \begin{column}{.37\textwidth}
@@ -1207,7 +1095,9 @@ RNAsmol (net-pert.)                & 0.651 & 0.569 & $-12.6\%$ \\
 \vfill
 \centering
 {\Huge \textcolor{vugold}{\textbf{\rnaglib}}}\\[1em]
-{\Large \itshape opening up to other RNA 3D problems}
+{\Large \itshape opening up to other RNA 3D problems}\\[1.5em]
+\includegraphics[height=.28\textheight]{qr_rnaglib.png}\\[.3em]
+\footnotesize \href{https://arxiv.org/abs/2503.21681}{arxiv.org/abs/2503.21681}
 \vfill
 \end{frame}
 
@@ -1302,9 +1192,14 @@ RNAsmol (net-pert.)                & 0.651 & 0.569 & $-12.6\%$ \\
   \end{column}
 \end{columns}
 
-\vspace{1.5em}
-\begin{mybox}{blue}{Closing thought}
-We are at the beginning of the structural era. The opportunity is to build the BLAST, the UMAP, the AlphaFold-equivalent of \emph{structure-to-function} — and to do it across modalities the existing toolchain wasn't built for.
+\vspace{1em}
+\begin{mybox}{red}{Next challenges}
+\footnotesize
+\begin{itemize}
+  \item Scale these methods to \textbf{proteomic-level} datasets.
+  \item Integrate with a \textbf{lab-in-the-loop} feedback cycle --- predictions drive experiments, experiments drive the next round of training.
+  \item \textbf{More modalities will keep emerging:} protein--protein \& protein--RNA interfaces, RNA dynamics, glycans, cofactors, membrane environments, post-translational variants $\dots$
+\end{itemize}
 \end{mybox}
 
 \end{frame}
@@ -1332,10 +1227,10 @@ We are at the beginning of the structural era. The opportunity is to build the B
   \begin{column}{.33\textwidth}
     \textbf{Collaborators}
     \begin{itemize}
-      \item Vincent Mallet (Polytechnique Paris)
+      \item Vincent Mallet (\'Ecole des Mines de Paris)
       \item J\'er\^ome Waldisp\"uhl (McGill)
       \item Wissam Karroucha
-      \item Luis Wyss
+      \item Luis Wyss (Max Planck Biochemistry)
       \item Juan Guillermo Carvajal-Pati\~no
     \end{itemize}
   \end{column}
@@ -1347,11 +1242,6 @@ We are at the beginning of the structural era. The opportunity is to build the B
       \item Paolo Pellizzoni
       \item Tim Kucera
       \item Philip Hartout
-    \end{itemize}
-    \vspace{.4em}
-    \textbf{Funding}
-    \begin{itemize}
-      \item \textit{(TODO: CAIPD, grants)}
     \end{itemize}
   \end{column}
 \end{columns}
@@ -1367,6 +1257,7 @@ We are at the beginning of the structural era. The opportunity is to build the B
       \centering
       \includegraphics[width=\textwidth]{caipd_pic_new.png}
     \end{figure}
+    \scriptsize {\color{mpigray}\textit{Vanderbilt Center for AI in Protein Dynamics.}}
   \end{column}
   \begin{column}{.6\textwidth}
     \begin{itemize}
@@ -1722,4 +1613,48 @@ If you build an ensemble predictor, run it on \unicorne. If you use ensembles fo
 \end{mybox}
 
 \end{frame}
+
+
+%==============================================================
+\section{Appendix \,\textbar\, \ensembits{} descriptors}
+%==============================================================
+
+\begin{frame}{\ensembits\ descriptors: what each frame contributes per residue}
+
+\footnotesize
+For each frame $p$ and residue $r$, the SE(3)-invariant descriptor $\phi(x^p, r) = \mathbf{f}^p_r$ summarizes residue $r$'s \emph{local 3D environment} in that frame. Two design choices:
+
+\vspace{.4em}
+\begin{columns}[T]
+  \begin{column}{.48\textwidth}
+    \begin{mybox}[equal height group=descs]{blue}{3Di-style}
+    \scriptsize
+    Extends Foldseek's structural alphabet.
+    \begin{itemize}
+      \item For residue $r$: $K$ nearest neighbors by C$_\alpha$.
+      \item 3Di pairwise descriptor per (anchor, neighbor) pair.
+      \item Backbone $\psi$ dihedral.
+      \item ``Glue'' descriptors between consecutive neighbors (GeoBPE-inspired).
+      \item $K$-NN instead of Foldseek's single neighbor --- conformational motion needs more than one pair.
+    \end{itemize}
+    \end{mybox}
+  \end{column}
+  \begin{column}{.48\textwidth}
+    \begin{mybox}[equal height group=descs]{vugold}{ESM3-style (production)}
+    \scriptsize
+    Replaces 3Di + $\psi$ + glue with \textbf{relative-frame} descriptors:
+    \begin{itemize}
+      \item Each neighbor contributes its relative SE(3) frame to the anchor's N/C$_\alpha$/C triple.
+      \item Near information upper bound on 3Di-style descriptors.
+      \item Empirically best $\rightarrow$ our default.
+    \end{itemize}
+    \end{mybox}
+  \end{column}
+\end{columns}
+
+\vspace{.4em}
+\textbf{Dynamical mode (used in the paper):} neighbor set $\mathcal{N}^p_r$ is recomputed \emph{per frame} \,---\, contact formation and rupture along the trajectory are encoded automatically.
+
+\end{frame}
+
 \end{document}
