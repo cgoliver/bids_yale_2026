@@ -72,7 +72,7 @@ New data \,\textrightarrow\, new representation \,\textrightarrow\, new algorith
 \end{frame}
 
 
-\begin{frame}{The third wave brings three new modalities}
+\begin{frame}{More data, more problems}
 
 %--- Top row: data sources (reveal with their matching modality) ---
 \footnotesize
@@ -249,39 +249,6 @@ Today: three concrete examples from my lab \,---\, one per modality.
 \end{frame}
 
 
-\begin{frame}{Tokenization: from continuous data to a discrete vocabulary}
-
-\begin{mybox}{blue}{Definition}
-\centering
-A tokenizer maps inputs in some space $X$ to a discrete codebook \\[.2em]
-$T \,:\; X \,\rightarrow\, \mathcal{C} = \{C_1, \dots, C_M\}$, \;\; with embeddings $q_{C_m} \in \mathbb{R}^{D}$.
-\end{mybox}
-
-\vspace{.4em}
-\footnotesize
-\begin{columns}[T]
-  \begin{column}{.48\textwidth}
-    \textbf{Why tokenize?}
-    \begin{itemize}
-      \item Drop-in input for \textbf{discrete-vocabulary models} (LLM-style transformers, retrieval indexes).
-      \item Lossy by design $\rightarrow$ keeps what matters for downstream tasks; throws away the rest.
-      \item \textbf{Transfer:} one vocabulary spans many tasks (function, retrieval, design).
-    \end{itemize}
-  \end{column}
-  \begin{column}{.48\textwidth}
-    \textbf{Tokenizers that changed biology:}
-    \begin{itemize}
-      \item \textbf{BPE} on amino-acid sequences $\rightarrow$ protein language models (ESM, ProtT5).
-      \item \textbf{3Di} (Foldseek): static structural alphabet $\rightarrow$ billion-fold speedup in structure search.
-      \item \textbf{ESM3 / GeoBPE}: structure + sequence + function in one vocabulary.
-      \item \textbf{bio2token}: all-atom tokens across biomolecule types.
-    \end{itemize}
-  \end{column}
-\end{columns}
-
-\end{frame}
-
-
 \begin{frame}{Training data: where do the ensembles come from?}
 
 \begin{columns}[T]
@@ -332,23 +299,24 @@ $T : \displaystyle \bigcup_{P \ge 1} \bigl(\mathbb{R}^{D_f}\bigr)^P \;\longright
 
 \begin{frame}{Three challenges that ruled out off-the-shelf tokenizers}
 
+\footnotesize
 \begin{columns}[T]
   \begin{column}{.32\textwidth}
     \onslide<1->{%
-    \begin{mybox}[equal height group=ens-challenges]{red}{1. \,Permutation invariance}
-    \footnotesize Frames in $\mathcal{P}$ have no canonical order.
+    \begin{mybox}[equal height group=ens-challenges]{red}{1. \,Perm.\ invariance}
+    \scriptsize Frames in $\mathcal{P}$ have no canonical order.
     \end{mybox}}
   \end{column}
   \begin{column}{.32\textwidth}
     \onslide<2->{%
-    \begin{mybox}[equal height group=ens-challenges]{blue}{2. \,Variable ensemble sizes}
-    \footnotesize Handle any $P$, from one static frame to thousands of MD snapshots.
+    \begin{mybox}[equal height group=ens-challenges]{blue}{2. \,Variable $P$}
+    \scriptsize Handle any ensemble size, from one static frame to thousands of MD snapshots.
     \end{mybox}}
   \end{column}
   \begin{column}{.32\textwidth}
     \onslide<3->{%
-    \begin{mybox}[equal height group=ens-challenges]{vugold}{3. \,Static-to-dynamics reconstruction}
-    \footnotesize Map static (AF) inputs to dynamics-aware tokens; decode to a multiset of frames.
+    \begin{mybox}[equal height group=ens-challenges]{vugold}{3. \,Static\,$\rightarrow$\,dynamics}
+    \scriptsize Map static (AF) inputs to dynamics-aware tokens; decode to a multiset.
     \end{mybox}}
   \end{column}
 \end{columns}
@@ -360,65 +328,110 @@ $T : \displaystyle \bigcup_{P \ge 1} \bigl(\mathbb{R}^{D_f}\bigr)^P \;\longright
 
 \begin{figure}
   \centering
-  \includegraphics[width=\textwidth]{ensembits_method.pdf}
+  \includegraphics[width=.95\textwidth]{ensembits_method.pdf}
 \end{figure}
 
-\vspace{-.2em}
-\scriptsize
-\centering PerceiverIO-style set encoder (perm.-inv., $P$-agnostic) $\rightarrow$ latent $z$ $\rightarrow$ residual VQ-VAE \cite{RVQVAE} $\rightarrow$ token.
+\centering \footnotesize \textbf{Final alphabet:} $M_1 = 2048$ primary tokens (3-level RVQ: $[2048, 128, 128]$; only $L_1$ used at inference).
 
 \end{frame}
 
 
 
 
-\begin{frame}{Hungarian-matched loss \,---\, \textcolor{red!70!black}{permutation invariance}}
+\begin{frame}{PerceiverIO set encoder \,---\, \textcolor{red!70!black}{permutation invariance} + \textcolor{blue!70!black}{variable $P$}}
 
 \footnotesize
-The decoder outputs $\hat{F}_r = \{\hat{\mathbf{f}}^1_r, \dots, \hat{\mathbf{f}}^P_r\}$ --- a \emph{multiset}, no canonical order. \textbf{Standard MSE doesn't apply}: which prediction matches which target?
+\textbf{Goal:} map a multiset $\{\mathbf{f}^1_r, \dots, \mathbf{f}^P_r\}$ of arbitrary size $P$ to a single fixed-size latent $z$.
 
 \vspace{.3em}
-\textbf{Solution:} match predictions to targets via the \textbf{optimal permutation}, then MSE on the matched pairs:
-\[
-\mathcal{L}_{\mathrm{recon}}(\hat{F}_r, F_r)
-\;=\;
-\min_{\pi \in \mathcal{S}_P}
-\frac{1}{P} \sum_{p=1}^{P}
-\bigl\| \hat{\mathbf{f}}^{p}_{r} - \mathbf{f}^{\pi(p)}_{r} \bigr\|_{2}^{2}.
-\]
-
-\vspace{.2em}
+\textbf{Mechanism (PerceiverIO-style):}
 \begin{itemize}
-  \item $\pi^\star$ found by the \textbf{Hungarian algorithm} at each training step.
-  \item Treated as fixed during backprop $\rightarrow$ gradient flows through matched MSE only.
+  \item Shared per-element MLP on each $\mathbf{f}^p_r$ $\rightarrow$ $P$ frame embeddings.
+  \item A fixed bank of $Q$ \textbf{learnable query tokens} $\{\mathbf{q}_j\}_{j=1}^{Q}$ (model parameters, not from the input) cross-attends:
 \end{itemize}
+\vspace{-.4em}
+\[
+  \mathbf{k}^p = \mathbf{W}_K\, \mathbf{f}^p_r, \quad
+  \mathbf{v}^p = \mathbf{W}_V\, \mathbf{f}^p_r, \quad
+  \alpha_{j,p} = \operatorname{softmax}_p\!\bigl(\langle \mathbf{q}_j, \mathbf{k}^p\rangle/\sqrt{d}\bigr), \quad
+  \mathbf{q}_j' = \sum_{p=1}^{P} \alpha_{j,p}\, \mathbf{v}^p
+\]
+\begin{itemize}
+  \item Self-attention among the $Q$ refined query tokens $\rightarrow$ linear projection $\rightarrow$ latent $z$.
+\end{itemize}
+
+\vspace{.3em}
+\begin{mybox}{green}{Why this works}
+\footnotesize
+$P$ only appears inside the softmax normalization. \textbf{Permutation invariance}: shuffling the keys/values leaves the softmax-weighted sum unchanged. \textbf{Variable $P$}: the output dimension is fixed by the query bank, not by $P$. Same encoder handles a single AlphaFold frame and an $1000$-frame MD trajectory.
+\end{mybox}
 
 \end{frame}
 
 
-\begin{frame}{Single-frame-to-token distillation \,---\, \textcolor{blue!70!black}{variable ensemble sizes} + \textcolor{vugold!70!black}{static-to-dynamics reconstruction}}
+\begin{frame}{Single-frame-to-token distillation \,---\, \textcolor{vugold!70!black}{static-to-dynamics reconstruction}}
 
 \footnotesize
-At test time we typically have \textbf{one} frame (an AlphaFold prediction) --- not an ensemble. Can the tokenizer still emit a useful \emph{dynamics-aware} token?
+At test time we typically have \textbf{one} frame (an AF prediction) --- not an ensemble. Can the tokenizer still emit a useful \emph{dynamics-aware} token?
+
+\vspace{.4em}
+\begin{columns}[T]
+  \begin{column}{.5\textwidth}
+    \textbf{SFTD.} At each training step:
+    \begin{itemize}
+      \item Full ensemble $\mathcal{P}_1$ + sub-sample $\mathcal{P}_2 \subseteq \mathcal{P}_1$ (often $|\mathcal{P}_2|\!=\!1$).
+      \item Encode both $\rightarrow$ latents $z_1, z_2$.
+      \item Pull $z_2 \to z_1$ under \emph{stop-gradient} on the full-ensemble side.
+    \end{itemize}
+    \vspace{-.3em}
+    \[
+      \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{recon}} + \beta\,\mathcal{L}_{\mathrm{commit}} + \lambda \bigl\| z_2 - \mathrm{sg}[z_1] \bigr\|_2^{2}.
+    \]
+  \end{column}
+  \begin{column}{.48\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\sffamily\footnotesize, >=stealth,
+      frame/.style={circle, fill=mpiblue!30, minimum size=0.35cm, inner sep=0},
+      onef/.style={circle, fill=mpired!50, minimum size=0.4cm, inner sep=0},
+      enc/.style={draw, rounded corners=3pt, fill=mpiblue!15, minimum width=1.2cm, minimum height=0.55cm, font=\scriptsize},
+      latent/.style={circle, draw, very thick, minimum size=0.7cm, inner sep=1pt, font=\bfseries}
+    ]
+    % Top branch: full ensemble (teacher)
+    \node[frame] (f1a) at (0, 1.7) {};
+    \node[frame] (f2a) at (0.3, 1.7) {};
+    \node[frame] (f3a) at (0.6, 1.7) {};
+    \node[scale=.7] at (0.95, 1.7) {$\cdots$};
+    \node[frame] (f4a) at (1.3, 1.7) {};
+    \node[font=\scriptsize, anchor=south] at (0.65, 1.95) {full $\mathcal{P}_1$};
+    \node[enc] (enca) at (2.7, 1.7) {encoder};
+    \node[latent, fill=mpiblue!50] (z1) at (4.3, 1.7) {$z_1$};
+    \draw[->, gray] (1.55, 1.7) -- (enca.west);
+    \draw[->, gray] (enca.east) -- (z1.west);
+    \node[font=\scriptsize, anchor=west, mpigray, align=left] at (5, 1.7) {\textbf{teacher}};
+
+    % Bottom branch: single frame (student)
+    \node[onef] at (0.65, 0.3) {};
+    \node[font=\scriptsize, anchor=south] at (0.65, 0.5) {sub $\mathcal{P}_2$};
+    \node[enc] (encb) at (2.7, 0.3) {encoder};
+    \node[latent, fill=mpired!30] (z2) at (4.3, 0.3) {$z_2$};
+    \draw[->, gray] (0.9, 0.3) -- (encb.west);
+    \draw[->, gray] (encb.east) -- (z2.west);
+    \node[font=\scriptsize, anchor=west, mpigray] at (5, 0.3) {\textbf{student}};
+
+    % Pull arrow with stop-gradient barrier
+    \draw[->, very thick, mpired] (z2.north) to[bend left=30] node[midway, left, font=\scriptsize, mpired] {pull} (z1.south);
+    \draw[red, very thick] (4.55, 1.35) -- (4.05, 1.35);
+    \node[font=\scriptsize, mpired, anchor=west] at (4.6, 1.35) {sg};
+
+    % Shared weights note
+    \node[font=\scriptsize, mpigray, anchor=center] at (2.7, 1) {\textit{shared}};
+    \draw[<->, gray!50, dashed] (enca.south) -- (encb.north);
+
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
 
 \vspace{.3em}
-\textbf{Single-frame-to-token distillation (SFTD).} At each training step:
-\begin{itemize}
-  \item Build two ensembles from the same protein: full $\mathcal{P}_1$, sub-sample $\mathcal{P}_2 \subseteq \mathcal{P}_1$ (often $|\mathcal{P}_2|\!=\!1$).
-  \item Encode both $\rightarrow$ latents $z_1, z_2$.
-  \item Pull $z_2$ toward $z_1$ under a stop-gradient on the full-ensemble side:
-\end{itemize}
-\vspace{-.5em}
-\[
-\mathcal{L}_{\mathrm{total}}
-\;=\;
-\mathcal{L}_{\mathrm{recon}}
-\;+\;
-\beta\,\mathcal{L}_{\mathrm{commit}}
-\;+\;
-\lambda \bigl\| z_2 - \mathrm{sg}[z_1] \bigr\|_2^{2}.
-\]
-
 \begin{mybox}{green}{Result}
 \footnotesize After training, querying with a \textbf{single static frame} (e.g.\ an AF prediction) still emits a dynamics-aware token --- the most useful deployment scenario.
 \end{mybox}
@@ -455,6 +468,38 @@ At test time we typically have \textbf{one} frame (an AlphaFold prediction) --- 
 \end{frame}
 
 
+\begin{frame}{Probe 1: does the token encode flexibility? \,---\, RMSF prediction}
+
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\textbf{Spearman correlation: token $\rightarrow$ per-residue C$_\alpha$ RMSF} (avg over 10 seeds)\\[.3em]
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Tokenizer} & \textbf{mdCATH-div} & \textbf{MISATO (seq)} & \textbf{MISATO (struct)} \\
+\midrule
+\textit{single-frame} & & & \\
+3Di tokens         & 0.337 & 0.360 & 0.302 \\
+ESM3struct         & 0.365 & 0.461 & 0.411 \\
+AminoAseed         & \underline{0.408} & \underline{0.500} & \underline{0.488} \\
+\textbf{\ensembits, $P\!=\!1$ (SFTD)} & \textbf{0.458} & \textbf{0.513} & \textbf{0.531} \\
+\midrule
+\textit{multi-frame} & & & \\
+ProtProfileMD\_K   & 0.579 & 0.420 & 0.367 \\
+Vote\_3Di          & 0.429 & 0.366 & 0.323 \\
+\ensembits\_aug, $P\!=\!\text{full}$ & \underline{0.592} & \underline{0.523} & \underline{0.545} \\
+\textbf{\ensembits, $P\!=\!\text{full}$} & \textbf{0.604} & \textbf{0.532} & \textbf{0.550} \\
+\bottomrule
+\end{tabular}
+
+\vspace{.5em}
+\begin{mybox}{green}{Headline}
+\footnotesize \ensembits\ \textbf{leads every column}, single-frame (thanks to SFTD) and multi-frame.
+\end{mybox}
+
+\end{frame}
+
+
 \begin{frame}{Probe 2: function-prediction skill across MISATO tasks}
 
 \begin{figure}
@@ -463,8 +508,7 @@ At test time we typically have \textbf{one} frame (an AlphaFold prediction) --- 
 \end{figure}
 
 \vspace{-.2em}
-\footnotesize {\color{mpigray}Skill-score radar on MISATO tasks (EC, GO, binding-site, binding-affinity), three ProteinShake splits. Inner dashed = random-token floor; outer solid = ESM3struct.}\;
-\textbf{\ensembits\ matches or exceeds all baselines on binding-site / affinity in every split} (skill up to $2.08$ on the structure split), and stays competitive on EC / GO except a couple of fold-conditioned EC depths.
+\centering \footnotesize \textbf{\ensembits\ matches or exceeds baselines on binding-site / affinity in every split} (skill up to 2.08, structure split).
 
 \end{frame}
 
@@ -506,16 +550,15 @@ ESM3struct + ESM2 & 0.515 & $+0.030$ & $+6.3\%$ \\
 
 \begin{mybox}{blue}{Takeaways}
 \begin{itemize}
-  \item Tokenizers (BPE, 3Di, ESM3) reshaped how we model sequence and static structure --- \emph{dynamics} needs the same treatment.
-  \item \ensembits: a permutation-invariant, $P$-agnostic, SE(3)-invariant tokenizer of conformational ensembles.
-  \item The learned alphabet captures coherent local motion regimes and \textbf{leads every column} of the RMSF probe (single-frame, thanks to SFTD, \emph{and} multi-frame).
-  \item Function-prediction skill: matches or exceeds static tokenizers on binding-site / affinity tasks.
+  \item Dynamics needs its own tokenizer.
+  \item \ensembits: perm.-invariant, $P$-agnostic, SE(3)-invariant.
+  \item Leads RMSF probe; competitive on function tasks.
 \end{itemize}
 \end{mybox}
 
 \begin{mybox}{red}{Open questions}
 \begin{itemize}
-  \item Can ensemble tokens scale into a true \textbf{dynamic protein language model}?
+  \item Scale into a true \textbf{dynamic protein language model}?
   \item Which dynamics matter for which functions?
 \end{itemize}
 \end{mybox}
@@ -650,14 +693,15 @@ A way to extract function-relevant substructures \textbf{differentiably} from ra
 
 \begin{frame}{Neural blob partitioner \,---\, \textcolor{mpigreen!70!black}{\textit{sparse \& adaptive}}, \textcolor{blue!70!black}{\textit{unsupervised}}}
 
+% --- Top row: figure + (1) + (2) ---
 \begin{columns}[T]
-  \begin{column}{.5\textwidth}
+  \begin{column}{.55\textwidth}
     \begin{figure}
       \centering
       \includegraphics[width=\textwidth]{partitioiner_bioblobs.pdf}
     \end{figure}
   \end{column}
-  \begin{column}{.48\textwidth}
+  \begin{column}{.43\textwidth}
     \scriptsize
     \textbf{(1) Differentiable seed selection.}\\
     Score each residue, draw $K$ seeds sequentially via temperature-scaled softmax + straight-through one-hot:
@@ -667,28 +711,34 @@ A way to extract function-relevant substructures \textbf{differentiably} from ra
     \]
 
     \textbf{(2) Spatial expansion} around each seed.
-    Each candidate $i$ in radius $r$ gets two signals:
+    Candidate $i$ within radius $r$ gets two signals:
     \vspace{-.3em}
     \[
       a_{ki} = \tfrac{(\mathbf{W}_q\mathbf{z}^{(k)}_s)^\top \mathbf{W}_k\mathbf{z}_i}{\sqrt{d_a}}, \quad
       \rho_{ki} = \max\!\bigl(0,\, 1-\tfrac{\|\mathbf{x}_i-\mathbf{x}^{(k)}_s\|}{r}\bigr).
     \]
     Soft membership: $m_{ki} = \sigma((a_{ki} + \lambda_\rho \rho_{ki})/\tau_{\text{mem}})$.
-
-    \textbf{(3) Hoyer-Square sparsity.}\\
-    Scale-invariant, \emph{per-blob} regularizer that lets each blob settle at its own compact size:
-    \vspace{-.3em}
-    \[
-      \mathrm{HS}_k = \tfrac{1}{n_k}\!\bigl(\tfrac{\|\mathbf{m}_k\|_1}{\|\mathbf{m}_k\|_2}\bigr)^{\!2}, \;\; \mathcal{L} = \mathcal{L}_{\text{task}} + \lambda_{\text{H}}\,\mathcal{L}_{\text{Hoyer}}.
-    \]
   \end{column}
 \end{columns}
+
+\vspace{.4em}
+
+% --- Bottom row: Hoyer sparsity ---
+\begin{mybox}{green}{(3) Hoyer-Square sparsity}
+\footnotesize
+\[
+  \mathrm{HS}_k = \tfrac{1}{n_k}\!\bigl(\tfrac{\|\mathbf{m}_k\|_1}{\|\mathbf{m}_k\|_2}\bigr)^{\!2}, \qquad
+  \mathcal{L} = \mathcal{L}_{\text{task}} + \lambda_{\text{H}}\,\mathcal{L}_{\text{Hoyer}}.
+\]
+{\color{mpigray}\scriptsize $(L_1/L_2)^2$ is a \emph{shape-only}, scale-invariant count of effective non-zero memberships --- pushes each blob to commit to few residues without shrinking memberships to zero (the way L1 would) or flattening them out (the way L2 would).}
+\end{mybox}
 
 \end{frame}
 
 
-\begin{frame}{MIL aggregation \,---\, \textcolor{vugold!70!black}{\textit{interpretable}}, \textcolor{blue!70!black}{\textit{unsupervised}}}
+\begin{frame}{Multiple Instance Learning (MIL) aggregation \,---\, \textcolor{vugold!70!black}{\textit{interpretable}}, \textcolor{blue!70!black}{\textit{unsupervised}}}
 
+% --- Top row: figure + (1) blob embed equation ---
 \begin{columns}[T]
   \begin{column}{.6\textwidth}
     \begin{figure}
@@ -698,15 +748,26 @@ A way to extract function-relevant substructures \textbf{differentiably} from ra
   \end{column}
   \begin{column}{.37\textwidth}
     \footnotesize
-    \textbf{(1) Blob embed:} $\mathbf{b}_k = \tfrac{\sum_i m_{ki}\, \mathbf{z}_i}{\sum_i m_{ki} + \varepsilon}$.\\[.4em]
-    \textbf{(2) Attention score:} $\alpha_k = \tfrac{\exp(\mathbf{w}_a^\top \mathbf{b}_k)}{\sum_j \exp(\mathbf{w}_a^\top \mathbf{b}_j)}$.\\[.4em]
+    \textbf{(1) Blob embedding} as membership-weighted residue mean:
+    \[
+      \mathbf{b}_k = \tfrac{\sum_i m_{ki}\, \mathbf{z}_i}{\sum_i m_{ki} + \varepsilon}.
+    \]
     \textbf{(3) Protein-level:} $\mathbf{z}_{\text{bag}} = \sum_k \alpha_k\, \mathbf{u}_k \rightarrow$ classifier.
-    \vspace{.4em}
-    \begin{mybox}{vugold}{Interpretability}
-    \footnotesize $\alpha_k$ is a \emph{readable per-blob importance} --- shows which substructures drove the prediction.
-    \end{mybox}
   \end{column}
 \end{columns}
+
+\vspace{.4em}
+
+% --- Bottom row: decoupling intuition ---
+\begin{mybox}{vugold}{(2) Two decoupled heads on $\mathbf{b}_k$ --- \textit{content vs.\ importance}}
+\footnotesize
+\[
+  \mathbf{u}_k = \mathrm{ReLU}(\mathbf{W}_\phi\,\mathbf{b}_k + \mathbf{c}_\phi)
+  \qquad
+  \alpha_k = \tfrac{\exp(\mathbf{w}_a^\top \mathbf{b}_k + c_a)}{\sum_j \exp(\mathbf{w}_a^\top \mathbf{b}_j + c_a)}
+\]
+{\color{mpigray}\scriptsize $\mathbf{u}_k$ = \emph{what} the blob says (content); $\alpha_k$ = \emph{how much} we listen (importance). Independent learned weights $\mathbf{W}_\phi$ vs.\ $\mathbf{w}_a \Rightarrow$ a tiny catalytic blob with low-norm $\mathbf{b}_k$ can still get a high $\alpha_k$. Free interpretability: high-$\alpha_k$ blobs are the ones that drove the prediction.}
+\end{mybox}
 
 \end{frame}
 
@@ -777,7 +838,7 @@ A way to extract function-relevant substructures \textbf{differentiably} from ra
 
 \vspace{-.1em}
 \centering \scriptsize {\color{mpigray}M-CSA catalytic-site recovery vs.\ blob count.}\;
-\textbf{Matches DeepFRI \cite{deepfri} with $<\!15\%$ of residues}; recovers M-CSA sites \emph{never seen in training}; blob scale \textbf{adapts} from triads to full domains.
+\textbf{Matches DeepFRI \cite{deepfri} with $<\!15\%$ of residues}; recovers M-CSA sites \emph{never seen in training}.
 
 \end{frame}
 
@@ -1212,7 +1273,7 @@ RNAsmol (net-pert.)                & 0.651 & 0.569 & $-12.6\%$ \\
     \textbf{Oliver Laboratory}
     \begin{itemize}
       \item Kaiwen Shi
-      \item Luka Butzkirizdeze
+      \item Luka Butskhrikidze
       \item Allen Wang (former)
     \end{itemize}
     \vspace{.4em}
@@ -1235,7 +1296,7 @@ RNAsmol (net-pert.)                & 0.651 & 0.569 & $-12.6\%$ \\
     \end{itemize}
   \end{column}
   \begin{column}{.33\textwidth}
-    \textbf{ETH Z\"urich \& MPI (alumni)}
+    \textbf{ETH Z\"urich \& MPI}
     \begin{itemize}
       \item Karsten Borgwardt
       \item Dexiong Chen
